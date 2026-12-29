@@ -18,6 +18,7 @@ import com.arm.aichat.AiChat
 import com.arm.aichat.InferenceEngine
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.collect
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import java.io.File
@@ -59,6 +60,10 @@ fun PocketApp() {
                 scope.launch {
                     busy = true
                     try {
+                        val initial = engine.state.first {
+                            it is InferenceEngine.State.Initialized || it is InferenceEngine.State.Error
+                        }
+                        if (initial is InferenceEngine.State.Error) throw initial.exception
                         engine.loadModel(path)
                         engine.setSystemPrompt("Ты полезный локальный ИИ-помощник. Отвечай ясно и по делу.")
                         status = "Модель загружена локально."
